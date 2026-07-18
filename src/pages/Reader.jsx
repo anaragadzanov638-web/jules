@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, PlayCircle, Save, Loader2, Volume2, Languages, CheckCircle2 } from 'lucide-react';
 import { translateWordAPI, saveWordToDictionary } from '../utils/dictionary';
 import { useSettings } from '../utils/SettingsContext';
 
-function InteractiveWord({ token, precomputedDict, context, activeWordId, setActiveWordId, wordIndex }) {
+const cleanWord = (t) => t.replace(/[.,!?;:"'()*\[\]“”«»—-]/g, '').trim().toLowerCase();
+
+const InteractiveWord = React.memo(({ token, precomputedDict, context, isOpen, setActiveWordId, wordIndexId }) => {
   const [translation, setTranslation] = useState(null);
   const [explanation, setExplanation] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -13,7 +15,7 @@ function InteractiveWord({ token, precomputedDict, context, activeWordId, setAct
 
   const rawText = token.text;
   const isPunctuationOnly = !/[a-zA-Z]/.test(rawText);
-  const isOpen = activeWordId === wordIndex;
+
 
   const handleClick = async (e) => {
     e.stopPropagation();
@@ -24,10 +26,10 @@ function InteractiveWord({ token, precomputedDict, context, activeWordId, setAct
       return;
     }
     
-    setActiveWordId(wordIndex);
+    setActiveWordId(wordIndexId);
     
     if (!translation && !loading) {
-      const lookupKey = token.key ? token.key.toLowerCase() : rawText.replace(/[.,!?;:"'()*]/g, '').trim().toLowerCase();
+      const lookupKey = token.key ? token.key.toLowerCase() : cleanWord(rawText);
       
       const pre = precomputedDict && precomputedDict[lookupKey];
       if (pre) {
@@ -44,14 +46,14 @@ function InteractiveWord({ token, precomputedDict, context, activeWordId, setAct
 
   const handleSave = async (e) => {
     e.stopPropagation();
-    const lookupKey = token.key ? token.key : rawText.replace(/[.,!?;:"'()*]/g, '').trim();
+    const lookupKey = token.key ? token.key : cleanWord(rawText);
     const success = await saveWordToDictionary(lookupKey, translation, context);
     if (success) setSaved(true);
   };
 
   const handlePlayAudio = (e) => {
     e.stopPropagation();
-    const lookupKey = token.key ? token.key : rawText.replace(/[.,!?;:"'()*]/g, '').trim();
+    const lookupKey = token.key ? token.key : cleanWord(rawText);
     const utterance = new SpeechSynthesisUtterance(lookupKey);
     utterance.lang = 'en-US';
     window.speechSynthesis.speak(utterance);
@@ -61,7 +63,7 @@ function InteractiveWord({ token, precomputedDict, context, activeWordId, setAct
     return <span>{rawText}</span>;
   }
 
-  const displayLabel = token.key ? token.key : rawText.replace(/[.,!?;:"'()*]/g, '').trim();
+  const displayLabel = token.key ? token.key : cleanWord(rawText);
 
   return (
     <span className="relative inline-block" onClick={handleClick}>
@@ -113,21 +115,20 @@ function InteractiveWord({ token, precomputedDict, context, activeWordId, setAct
       </AnimatePresence>
     </span>
   );
-}
+});
 
 function tokenizeParagraph(text, dictionary) {
-  const rawTokens = text.split(/(\s+)/).filter(t => t.length > 0);
+  const rawTokens = text.split(/(\s+|—|-)/).filter(t => t.length > 0);
   const finalTokens = [];
   let i = 0;
   
-  const clean = (t) => t.replace(/[.,!?;:"'()*]/g, '').trim().toLowerCase();
   const phraseKeys = Object.keys(dictionary || {}).filter(k => k.includes(' '));
   phraseKeys.sort((a, b) => b.length - a.length);
 
   while (i < rawTokens.length) {
     const token = rawTokens[i];
     
-    if (/^\s+$/.test(token)) {
+    if (/^(\s+|—|-)$/.test(token)) {
       finalTokens.push({ text: token, isSpace: true });
       i++;
       continue;
@@ -142,10 +143,10 @@ function tokenizeParagraph(text, dictionary) {
       let rawTokenIdx = i;
       
       for (let wIdx = 0; wIdx < phraseWords.length; wIdx++) {
-        while (rawTokenIdx < rawTokens.length && /^\s+$/.test(rawTokens[rawTokenIdx])) {
+        while (rawTokenIdx < rawTokens.length && /^(\s+|—|-)$/.test(rawTokens[rawTokenIdx])) {
           rawTokenIdx++;
         }
-        if (rawTokenIdx >= rawTokens.length || clean(rawTokens[rawTokenIdx]) !== phraseWords[wIdx]) {
+        if (rawTokenIdx >= rawTokens.length || cleanWord(rawTokens[rawTokenIdx]) !== phraseWords[wIdx]) {
           match = false;
           break;
         }
@@ -166,10 +167,10 @@ function tokenizeParagraph(text, dictionary) {
       continue;
     }
     
-    const cleanToken = clean(token);
+    const cleanToken = cleanWord(token);
     if (['the', 'a', 'an'].includes(cleanToken)) {
       let nextWordIdx = i + 1;
-      while (nextWordIdx < rawTokens.length && /^\s+$/.test(rawTokens[nextWordIdx])) {
+      while (nextWordIdx < rawTokens.length && /^(\s+|—|-)$/.test(rawTokens[nextWordIdx])) {
         nextWordIdx++;
       }
       
@@ -177,7 +178,7 @@ function tokenizeParagraph(text, dictionary) {
         const nextWord = rawTokens[nextWordIdx];
         let isNextWordStartOfPhrase = false;
         for (let phrase of phraseKeys) {
-          if (phrase.startsWith(clean(nextWord) + ' ')) {
+          if (phrase.startsWith(cleanWord(nextWord) + ' ')) {
             isNextWordStartOfPhrase = true;
             break;
           }
@@ -185,7 +186,7 @@ function tokenizeParagraph(text, dictionary) {
         
         if (!isNextWordStartOfPhrase) {
           const articleGroupText = rawTokens.slice(i, nextWordIdx + 1).join('');
-          finalTokens.push({ text: articleGroupText, isArticleGroup: true });
+          finalTokens.push({ text: articleGroupText, isArticleGroup: true, key: `${cleanToken} ${cleanWord(nextWord)}` });
           i = nextWordIdx + 1;
           continue;
         }
@@ -205,7 +206,7 @@ function Paragraph({ text, dictionary, activeWordId, setActiveWordId, paragraphI
   const [loading, setLoading] = useState(false);
   const { settings } = useSettings();
 
-  const tokens = tokenizeParagraph(text, dictionary);
+  const tokens = useMemo(() => tokenizeParagraph(text, dictionary), [text, dictionary]);
 
   const handleTranslate = async () => {
     if (showTranslation) {
@@ -256,9 +257,9 @@ function Paragraph({ text, dictionary, activeWordId, setActiveWordId, paragraphI
               token={token} 
               precomputedDict={dictionary} 
               context={text}
-              activeWordId={activeWordId}
+              isOpen={activeWordId === wordIndexId}
               setActiveWordId={setActiveWordId}
-              wordIndex={wordIndexId}
+              wordIndexId={wordIndexId}
             />
           );
         })}
