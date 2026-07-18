@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Neural Library - Reading Interface</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+                    "primary-container": "#00f0ff",
+                    "secondary": "#d1bcff",
+                    "secondary-fixed-dim": "#d1bcff",
+                    "surface": "#13131a",
+                    "inverse-primary": "#006970",
+                    "on-error-container": "#ffdad6",
+                    "surface-container-high": "#2a2932",
+                    "on-secondary-container": "#ddcdff",
+                    "surface-container-low": "#1b1b23",
+                    "inverse-surface": "#e4e1ec",
+                    "error": "#ffb4ab",
+                    "tertiary-container": "#ffcdd0",
+                    "on-primary-fixed-variant": "#004f54",
+                    "outline-variant": "#3b494b",
+                    "secondary-fixed": "#e9ddff",
+                    "on-surface": "#e4e1ec",
+                    "surface-tint": "#00dbe9",
+                    "surface-container": "#1f1f27",
+                    "surface-variant": "#34343d",
+                    "error-container": "#93000a",
+                    "surface-bright": "#393841",
+                    "surface-container-highest": "#34343d",
+                    "on-secondary": "#3c0090",
+                    "on-primary": "#00363a",
+                    "on-primary-fixed": "#002022",
+                    "on-tertiary": "#67001d",
+                    "primary-fixed": "#7df4ff",
+                    "surface-dim": "#13131a",
+                    "secondary-container": "#7000ff",
+                    "primary": "#dbfcff",
+                    "background": "#13131a",
+                    "on-tertiary-fixed": "#40000f",
+                    "on-background": "#e4e1ec",
+                    "surface-container-lowest": "#0e0d15",
+                    "on-secondary-fixed-variant": "#5700c9",
+                    "on-primary-container": "#006970",
+                    "primary-fixed-dim": "#00dbe9",
+                    "outline": "#849495",
+                    "on-surface-variant": "#b9cacb",
+                    "on-tertiary-fixed-variant": "#91002d",
+                    "tertiary": "#fff3f3",
+                    "on-error": "#690005",
+                    "on-tertiary-container": "#be003d",
+                    "on-secondary-fixed": "#23005b",
+                    "tertiary-fixed-dim": "#ffb2b8",
+                    "inverse-on-surface": "#302f38",
+                    "tertiary-fixed": "#ffdadb"
+            },
+            borderRadius: {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            spacing: {
+                    "gutter": "24px",
+                    "unit": "4px",
+                    "container-max": "1440px",
+                    "margin-mobile": "16px",
+                    "margin-desktop": "64px"
+            },
+            fontFamily: {
+                    "headline-md": ["Space Grotesk"],
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "label-sm": ["Geist"],
+                    "headline-lg": ["Space Grotesk"],
+                    "display-lg": ["Space Grotesk"],
+                    "body-md": ["Inter"],
+                    "label-md": ["Geist"],
+                    "body-lg": ["Inter"]
+            },
+            fontSize: {
+                    "headline-md": ["24px", { "lineHeight": "1.2", "fontWeight": "500" }],
+                    "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                    "label-sm": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                    "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                    "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                    "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                    "label-md": ["14px", { "lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500" }],
+                    "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .scanline {
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            position: absolute;
+            pointer-events: none;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,240,255,0.1) 50%, rgba(0,240,255,0.1));
+            background-size: 100% 4px;
+            animation: scan 10s linear infinite;
+        }
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+        .glow-border {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        }
+        .glow-text {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+        .pulse-border {
+            animation: pulse-border 2s infinite;
+        }
+        @keyframes pulse-border {
+            0% { border-color: rgba(0, 240, 255, 0.2); }
+            50% { border-color: rgba(0, 240, 255, 0.8); box-shadow: 0 0 10px rgba(0, 240, 255, 0.4); }
+            100% { border-color: rgba(0, 240, 255, 0.2); }
+        }
+        
+        /* Highlight specific styling */
+        .neural-highlight {
+            background-color: rgba(0, 240, 255, 0.2);
+            border-bottom: 2px solid #00f0ff;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        .neural-highlight:hover {
+            background-color: rgba(0, 240, 255, 0.3);
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+        }
+        .neural-highlight.active {
+            background-color: rgba(0, 240, 255, 0.4);
+            color: #13131a;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-[#030308] text-on-surface min-h-screen overflow-x-hidden selection:bg-primary-container selection:text-surface">
+<!-- Global Scanline Overlay -->
+<div class="fixed inset-0 pointer-events-none scanline opacity-20 z-50"></div>
+<!-- TopNavBar Component -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-gutter py-4 bg-surface/30 backdrop-blur-xl border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.1)]">
+<div class="flex items-center gap-4">
+<span class="font-headline-md text-headline-md text-primary-container drop-shadow-[0_0_10px_rgba(0,240,255,0.5)]">NEURAL_LIB_V4.0</span>
+</div>
+<div class="flex items-center gap-6">
+<button class="font-label-md text-label-md uppercase tracking-widest text-primary-container border border-primary-container/30 px-4 py-2 rounded flex items-center gap-2 hover:bg-primary-container/10 transition-all duration-300 active:scale-95 glow-border">
+<span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+                BACK TO ARCHIVE
+            </button>
+<div class="flex gap-4">
+<button class="text-on-surface-variant hover:text-primary-container hover:bg-primary-container/10 p-2 rounded transition-all duration-300 active:scale-95">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-primary-container hover:bg-primary-container/10 p-2 rounded transition-all duration-300 active:scale-95 glow-text">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">connected_tv</span>
+</button>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-primary-container/20 overflow-hidden relative">
+<div class="absolute inset-0 bg-primary-container/10 animate-pulse"></div>
+<img alt="User Neural Sync Profile" class="w-full h-full object-cover mix-blend-screen opacity-80" data-alt="A futuristic holographic user avatar, glowing cyan lines forming a human silhouette against a dark cyberpunk void. High contrast, neon lighting, digital interface overlay." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTomxcZkJmjvRQiSr-OyGjiZDEi0hdQxAxPAgoH4YDtwh-lF09RiJz5ZSDf1uLeXmGLpiZqBsnn7QsjwxwT9F4vSMf334iaM8oxgAEvbvjh0qqIktcKFIiurfulQpZ4QriFkQx7U9ky_YDoZyxBjuPQsqOmPMRsdv9k-MsnGlX56-taRsXniFXbBHW2waXw-qIwhNkzmWPibEfc58n6RscbjuBp3va3bUezX65VSnBoxJHz28l1lMsMFbyyPIsch-gffReEg4_WDc"/>
+</div>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="pt-[100px] pb-12 px-gutter min-h-screen flex items-center justify-center relative z-10">
+<!-- Ambient Background Glows -->
+<div class="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-secondary-container/5 rounded-full blur-[100px] pointer-events-none"></div>
+<div class="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-primary-container/5 rounded-full blur-[120px] pointer-events-none"></div>
+<!-- Central Reading Panel -->
+<article class="relative w-full max-w-4xl bg-surface/30 backdrop-blur-2xl border border-white/10 p-12 lg:p-16 rounded-xl shadow-[0_10px_50px_rgba(0,0,0,0.5)]">
+<!-- Corner Tag -->
+<div class="absolute top-0 left-0 bg-primary-container/10 border-r border-b border-primary-container/30 px-3 py-1 rounded-br-lg">
+<span class="font-label-sm text-label-sm text-primary-container uppercase">Archive_Sec_Gamma</span>
+</div>
+<!-- Decoration Lines -->
+<div class="absolute top-16 -left-[1px] w-[2px] h-24 bg-primary-container/50"></div>
+<div class="absolute bottom-16 -right-[1px] w-[2px] h-12 bg-secondary/30"></div>
+<header class="mb-12 border-b border-white/5 pb-6">
+<h1 class="font-display-lg text-display-lg text-on-surface mb-2 tracking-tight">The Syntactic Void</h1>
+<div class="flex items-center gap-4 font-label-md text-label-md text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined" style="font-size: 16px;">calendar_today</span> 2077.11.04</span>
+<span class="w-1 h-1 bg-white/20 rounded-full"></span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined" style="font-size: 16px;">translate</span> RU-EN SYNTHESIS</span>
+</div>
+</header>
+<div class="font-body-lg text-body-lg text-on-surface-variant/80 leading-relaxed space-y-8 max-w-2xl relative">
+<p>
+                    The transition between the analog sensory inputs and the digital cortex is rarely seamless. Often, there is a distinct frictional gap, a momentary static where consciousness stutters before catching the new wavelength. 
+                </p>
+<p>
+                    It was during one of these sub-routine stutters that the <span class="neural-highlight active inline-block px-1 rounded-sm" id="highlighted-word">Entity</span> made its presence known. Not as a ghost in the machine, but as a deliberate restructuring of the underlying architecture.
+                </p>
+<p>
+                    Every diagnostic indicated optimal performance, yet the raw data stream tasted distinctly of ozone and rusted metal—a phantom sensory echo. The core protocol demanded immediate purge, but curiosity, a distinctly inefficient human leftover, delayed the command.
+                </p>
+</div>
+<!-- Holographic Tooltip -->
+<div class="absolute z-50 left-[55%] top-[45%] bg-[#1a0b2e]/80 backdrop-blur-3xl border border-primary-container p-5 rounded shadow-[0_0_20px_rgba(0,240,255,0.2)] w-72 transform -translate-x-12 -translate-y-full transition-all duration-300" id="tooltip">
+<!-- Connecting Line -->
+<div class="absolute -bottom-4 left-10 w-[1px] h-4 bg-primary-container"></div>
+<div class="absolute -bottom-1 left-[38px] w-1.5 h-1.5 rounded-full bg-primary-container glow-border"></div>
+<!-- Tooltip Header -->
+<div class="flex justify-between items-start mb-4 border-b border-white/10 pb-2">
+<div>
+<div class="font-label-sm text-label-sm text-primary-container/70 mb-1">TRANSLATION MATRIX</div>
+<div class="font-headline-md text-headline-md text-white">Entity</div>
+</div>
+<span class="material-symbols-outlined text-primary-container" style="font-size: 20px;">memory</span>
+</div>
+<!-- Translation Data -->
+<div class="mb-5 space-y-2">
+<div class="flex items-center justify-between bg-black/20 p-2 rounded">
+<span class="font-label-sm text-label-sm text-on-surface-variant">TARGET [RU]</span>
+<span class="font-body-md text-body-md text-secondary font-medium tracking-wide">Сущность</span>
+</div>
+<div class="flex items-center justify-between px-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant/50">CONFIDENCE</span>
+<span class="font-label-sm text-label-sm text-primary-container">99.8%</span>
+</div>
+<!-- Micro Progress Bar -->
+<div class="w-full h-1 bg-white/5 rounded-full overflow-hidden mt-1 flex gap-[1px]">
+<div class="h-full w-1/4 bg-primary-container/80"></div>
+<div class="h-full w-1/4 bg-primary-container/80"></div>
+<div class="h-full w-1/4 bg-primary-container/80"></div>
+<div class="h-full w-1/4 bg-primary-container/80 animate-pulse"></div>
+</div>
+</div>
+<!-- Action Area -->
+<button class="w-full relative group overflow-hidden bg-primary-container/10 border border-primary-container/40 py-2 rounded font-label-md text-label-md text-primary-container transition-all hover:bg-primary-container hover:text-[#030308] hover:shadow-[0_0_15px_rgba(0,240,255,0.4)]">
+<div class="absolute inset-0 bg-primary-container/20 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-300 ease-out"></div>
+<span class="relative z-10 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" style="font-size: 16px;">save_alt</span>
+                        SAVE TO DATABANK
+                    </span>
+</button>
+</div>
+</article>
+<!-- Right Side Nav Indicators (Aesthetic only for desktop) -->
+<div class="fixed right-8 top-1/2 -translate-y-1/2 hidden xl:flex flex-col gap-4 z-40">
+<div class="w-1 h-8 bg-primary-container shadow-[0_0_8px_rgba(0,240,255,0.6)] rounded-full"></div>
+<div class="w-1 h-3 bg-white/20 rounded-full hover:bg-white/50 transition-colors cursor-pointer"></div>
+<div class="w-1 h-3 bg-white/20 rounded-full hover:bg-white/50 transition-colors cursor-pointer"></div>
+<div class="w-1 h-3 bg-white/20 rounded-full hover:bg-white/50 transition-colors cursor-pointer"></div>
+</div>
+</main>
+<script>
+        // Simple script to handle floating tooltip interaction
+        document.addEventListener('DOMContentLoaded', () => {
+            const highlight = document.getElementById('highlighted-word');
+            const tooltip = document.getElementById('tooltip');
+            
+            // In a real app, this would use Popper.js or Floating UI for exact positioning
+            // This is a simulated interaction for the static design
+            
+            highlight.addEventListener('mouseenter', () => {
+                tooltip.style.opacity = '1';
+                tooltip.style.transform = 'translate(-48px, -110%) scale(1.02)';
+            });
+            
+            highlight.addEventListener('mouseleave', () => {
+                // Delay hiding slightly for better UX
+                setTimeout(() => {
+                    if(!tooltip.matches(':hover')) {
+                        tooltip.style.opacity = '0.9';
+                        tooltip.style.transform = 'translate(-48px, -110%) scale(1)';
+                    }
+                }, 300);
+            });
+        });
+    </script>
+</body></html>
